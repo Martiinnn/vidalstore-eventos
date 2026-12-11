@@ -43,7 +43,10 @@ export abstract class ConsumidorKafka<T extends object> implements OnModuleInit,
   ) {
     this.log = new Logger(opciones.grupo);
     this.contrato = new Contrato(opciones.dto);
-    const brokers = (process.env.KAFKA_BROKERS || 'localhost:9092,localhost:9094,localhost:9096').split(',').map(b => b.trim()).filter(Boolean);
+    const brokers = (process.env.KAFKA_BROKERS || '').split(',').map(b => b.trim()).filter(Boolean);
+    if (brokers.length === 0) {
+      throw new Error('Falta la variable de entorno KAFKA_BROKERS');
+    }
     this.consumidor = new Consumer({
       groupId: opciones.grupo,
       clientId: 'vidalstore-eventos',
